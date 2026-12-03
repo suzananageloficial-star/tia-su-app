@@ -13,6 +13,9 @@ cards=[
  dict(f="04-paula-stein",who="Paula Stein",sub="Neurodesenvolvimento",
   prize="1 Mentoria com avaliação",
   desc="Foco e atenção, planejamento e organização.",extra="WhatsApp +55 51 99924-4649 · @paulasteinoficial"),
+ dict(f="05-aline-taborda",who="Aline Taborda",sub="Método Pertencer",
+  prize="1 Harmonização do Lar",
+  desc="Experiência completa Meu Lar, Meu Novo Ciclo – 2027, com atendimento e devolutiva personalizados à distância.",extra="WhatsApp 51 99343-1226 · @aline.tabordaa"),
 ]
 CSS="""
 @page{size:90mm 60mm;margin:0}
