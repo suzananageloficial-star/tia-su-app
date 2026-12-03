@@ -19,6 +19,9 @@ cards=[
  dict(f="06-terapeuta-emy",who="Terapeuta Emy",sub="Bem-estar e cuidado",
   prize="1 Sessão de Reflexologia Podal",
   desc="+ 5 unidades de escalda-pés artesanais.",extra="WhatsApp +55 48 98808-1848 · @terapeutaemy"),
+ dict(f="07-closter-corpo-e-mente",who="Closter",sub="Corpo e Mente",
+  prize="2 Massagens Relaxantes",
+  desc="De presente para você. Válidas até 30/01/2027.",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
 ]
 CSS="""
 @page{size:90mm 60mm;margin:0}
