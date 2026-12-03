@@ -22,9 +22,12 @@ cards=[
  dict(f="06-terapeuta-emy-escalda-pes",who="Terapeuta Emy",sub="Bem-estar e cuidado",
   prize="1 Escalda-pés Artesanal",
   desc="Feito à mão, para um momento de cuidado.",extra="WhatsApp +55 48 98808-1848 · @terapeutaemy"),
- dict(f="07-closter-corpo-e-mente",who="Closter",sub="Corpo e Mente",
-  prize="2 Massagens Relaxantes",
-  desc="De presente para você. Válidas até 30/01/2027.",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
+ dict(f="07-closter-massagem-1",who="Closter",sub="Corpo e Mente",
+  prize="1 Massagem Relaxante",
+  desc="De presente para você. Válida até 30/01/2027.",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
+ dict(f="07-closter-massagem-2",who="Closter",sub="Corpo e Mente",
+  prize="1 Massagem Relaxante",
+  desc="De presente para você. Válida até 30/01/2027.",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
 ]
 CSS="""
 @page{size:90mm 60mm;margin:0}
