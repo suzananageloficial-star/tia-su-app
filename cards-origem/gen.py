@@ -42,7 +42,7 @@ SVG="""<svg class=w viewBox="0 0 90 60" preserveAspectRatio="none"><g fill="none
 def html(c):
     ex=f'<div class=extra>{c["extra"]}</div>' if c["extra"] else ""
     return f"""<!doctype html><meta charset=utf-8><style>{CSS}</style>{SVG}<div class=frame></div>
-<div class=in><div class=k>VOCÊ PODE GANHAR</div>
+<div class=in><div class=k>VOCÊ GANHOU</div>
 <div class=who>{c['who']}</div><div class=sub>{c['sub']}</div><div class=line></div>
 <div class=prize>{c['prize']}</div><div class=desc>{c['desc']}</div>{ex}
 <div class=foot><img src="logo.png"><div class=t><b>Sorteio · 05 | DEZ | 26</b><br>ASMC · Canoas | RS</div></div></div>"""
