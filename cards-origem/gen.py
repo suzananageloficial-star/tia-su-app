@@ -16,6 +16,9 @@ cards=[
  dict(f="05-aline-taborda",who="Aline Taborda",sub="Método Pertencer",
   prize="1 Harmonização do Lar",
   desc="Experiência completa Meu Lar, Meu Novo Ciclo – 2027, com atendimento e devolutiva personalizados à distância.",extra="WhatsApp 51 99343-1226 · @aline.tabordaa"),
+ dict(f="06-terapeuta-emy",who="Terapeuta Emy",sub="Bem-estar e cuidado",
+  prize="1 Sessão de Reflexologia Podal",
+  desc="+ 5 unidades de escalda-pés artesanais.",extra="WhatsApp +55 48 98808-1848 · @terapeutaemy"),
 ]
 CSS="""
 @page{size:90mm 60mm;margin:0}
