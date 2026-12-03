@@ -3,10 +3,10 @@ D=pathlib.Path(__file__).parent
 cards=[
  dict(f="01-suzana-nagel",who="Suzana Nagel",sub="Controle Sob Medida",
   prize="1 Configuração do Claude para o seu negócio",
-  desc="Torne o seu trabalho mais leve.",extra=""),
+  desc="Torne o seu trabalho mais leve.",extra="WhatsApp 51 99824-4952 · @suzananagel.oficial"),
  dict(f="02-tia-su",who="Tia Sú",sub="Balões e Personalizados",
   prize="1 Voucher de R$ 60,00",
-  desc="Para consumo em produtos da Tia Sú Balões e Personalizados.",extra=""),
+  desc="Para consumo em produtos da Tia Sú Balões e Personalizados.",extra="5192-0000199 · @tiasu.balõesepersonalizados"),
  dict(f="03-coach-sandra",who="Coach Sandra",sub="Saúde e Emagrecimento",
   prize="1 Sacola do Reset",
   desc="Ativação metabólica, mais energia, foco, hidratação e saciedade.",extra="@aCOACHSandra · WhatsApp 51 98463-6384"),
