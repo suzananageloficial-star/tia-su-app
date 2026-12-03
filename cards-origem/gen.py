@@ -10,7 +10,7 @@ cards=[
  dict(f="03-coach-sandra",who="Coach Sandra",sub="Saúde e Emagrecimento",
   prize="1 Sacola do Reset",
   desc="Ativação metabólica, mais energia, foco, hidratação e saciedade.",extra="@aCOACHSandra · WhatsApp 51 98463-6384"),
- dict(f="04-paula-stein",who="Paula Stein",sub="Neuropsicopedagoga",
+ dict(f="04-paula-stein",who="Paula Stein",sub="Neurodesenvolvimento",
   prize="1 Mentoria com avaliação",
   desc="Foco e atenção, planejamento e organização.",extra="WhatsApp +55 51 99924-4649 · @paulasteinoficial"),
 ]
@@ -42,7 +42,7 @@ SVG="""<svg class=w viewBox="0 0 90 60" preserveAspectRatio="none"><g fill="none
 def html(c):
     ex=f'<div class=extra>{c["extra"]}</div>' if c["extra"] else ""
     return f"""<!doctype html><meta charset=utf-8><style>{CSS}</style>{SVG}<div class=frame></div>
-<div class=in><div class=k>VOCÊ GANHOU</div>
+<div class=in><div class=k>VOCÊ GANHOU DA</div>
 <div class=who>{c['who']}</div><div class=sub>{c['sub']}</div><div class=line></div>
 <div class=prize>{c['prize']}</div><div class=desc>{c['desc']}</div>{ex}
 <div class=foot><img src="logo.png"><div class=t><b>Sorteio · 05 | DEZ | 26</b><br>ASMC · Canoas | RS</div></div></div>"""
