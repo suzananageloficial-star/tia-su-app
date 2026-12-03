@@ -12,7 +12,7 @@ cards=[
   desc="Ativação metabólica, mais energia, foco, hidratação e saciedade.",extra="@aCOACHSandra · WhatsApp 51 98463-6384"),
  dict(f="04-paula-stein",who="Paula Stein",sub="Neuropsicopedagoga",
   prize="1 Mentoria com avaliação",
-  desc="Foco e atenção, planejamento e organização.",extra=""),
+  desc="Foco e atenção, planejamento e organização.",extra="WhatsApp +55 51 99924-4649"),
 ]
 CSS="""
 @page{size:90mm 60mm;margin:0}
