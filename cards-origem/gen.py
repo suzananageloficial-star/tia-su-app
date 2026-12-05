@@ -36,10 +36,40 @@ cards=[
   desc="Feito à mão, para um momento de cuidado.",extra="WhatsApp +55 48 98808-1848 · @terapeutaemy"),
  dict(f="07-closter-massagem-1",who="Closter",sub="Corpo e Mente",
   prize="1 Massagem Relaxante",
-  desc="De presente para você. Válida até 30/01/2027.",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
+  desc="De presente para você.",val="30/01/2027",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
  dict(f="07-closter-massagem-2",who="Closter",sub="Corpo e Mente",
   prize="1 Massagem Relaxante",
-  desc="De presente para você. Válida até 30/01/2027.",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
+  desc="De presente para você.",val="30/01/2027",extra="WhatsApp +55 51 99789-5986 · @closter.corpoemente"),
+ dict(f="08-marykay-01-rimel",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Rímel",
+  desc="+ Nécessaire de plástico.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-02-lapis-de-olho",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Lápis de Olho",
+  desc="+ Nécessaire de plástico.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-03-pincel-de-base",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Pincel de Base",
+  desc="+ Nécessaire de plástico.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-04-sombra",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Sombra",
+  desc="+ Nécessaire de plástico.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-05-creme-de-maos",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Creme de Mãos",
+  desc="Cuidado e beleza para você.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-06-gel-de-limpeza",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Gel de Limpeza para o Corpo",
+  desc="Cuidado e beleza para você.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-07-autocuidado-1",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Sessão de Auto Cuidado",
+  desc="Um momento de cuidado para você.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-08-autocuidado-2",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Sessão de Auto Cuidado",
+  desc="Um momento de cuidado para você.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-09-automaquiagem-1",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Sessão de Auto Maquiagem",
+  desc="Uma experiência de beleza para você.",extra="WhatsApp +55 51 99354-9338"),
+ dict(f="08-marykay-10-automaquiagem-2",who="Mary Kay",sub="Beleza e Autocuidado",
+  prize="1 Sessão de Auto Maquiagem",
+  desc="Uma experiência de beleza para você.",extra="WhatsApp +55 51 99354-9338"),
 ]
 CSS="""
 @page{size:90mm 60mm;margin:0}
@@ -56,6 +86,7 @@ svg.w{position:absolute;inset:0;width:90mm;height:60mm}
 .line{width:22mm;height:.3mm;background:linear-gradient(90deg,transparent,#c8923a,transparent);margin:2mm 0}
 .prize{font-family:'Liberation Serif',serif;font-weight:700;font-size:4.3mm;color:#a86f12;line-height:1.12}
 .desc{font-size:2.6mm;line-height:1.3;margin-top:1.1mm;color:#3b2a1d;max-width:68mm}
+.val{font-size:2.2mm;letter-spacing:.35mm;margin-top:1.1mm;color:#a86f12;font-weight:700}
 .extra{font-size:2.3mm;margin-top:1mm;color:#7a5a3a;font-weight:700}
 .foot{margin-top:auto;display:flex;align-items:center;gap:2.5mm;width:100%;justify-content:center}
 .foot img{height:7.6mm}
@@ -71,6 +102,6 @@ def html(c):
     return f"""<!doctype html><meta charset=utf-8><style>{CSS}</style>{SVG}<div class=frame></div>
 <div class=in><div class=k>VOCÊ GANHOU DA</div>
 <div class=who>{c['who']}</div><div class=sub>{c['sub']}</div><div class=line></div>
-<div class=prize>{c['prize']}</div><div class=desc>{c['desc']}</div>{ex}
+<div class=prize>{c['prize']}</div><div class=desc>{c['desc']}</div>{ex}<div class=val>VÁLIDO ATÉ {c.get('val','31/01/2027')}</div>
 <div class=foot><img src="logo.png"><div class=t><b>Sorteio · 05 | DEZ | 26</b><br>ASMC · Canoas | RS</div></div></div>"""
 for c in cards: (D/f"{c['f']}.html").write_text(html(c),encoding='utf-8')
