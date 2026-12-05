@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch();
+let pg=await b.newPage({viewport:{width:227,height:227},deviceScaleFactor:3.125});
+await pg.goto('file://'+path.join(__dirname,'card-sacola-6x6.html'));await pg.waitForTimeout(200);
+await pg.screenshot({path:path.join(__dirname,'card-sacola-6x6.png')});
+await pg.pdf({path:path.join(__dirname,'card-sacola-6x6.pdf'),width:'60mm',height:'60mm',printBackground:true});
+pg=await b.newPage();await pg.goto('file://'+path.join(__dirname,'folha-A4-cards-sacola.html'));await pg.waitForTimeout(300);
+await pg.pdf({path:path.join(__dirname,'folha-A4-cards-sacola.pdf'),format:'A4',printBackground:true});
+await pg.setViewportSize({width:794,height:1123});await pg.screenshot({path:'/tmp/claude-0/-home-user-tia-su-app/95605b7b-b68e-5c41-a2b9-8c03af2c63b5/scratchpad/folha.png'});
+await b.close()})();
