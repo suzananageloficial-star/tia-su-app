@@ -9,16 +9,16 @@ CARD_CSS="""
 .card svg.w{position:absolute;inset:0;width:60mm;height:60mm}
 .frame{position:absolute;inset:2.2mm;border:.35mm solid #c8923a;border-radius:2.5mm}
 .in{position:absolute;inset:2.2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3mm}
-.in img{width:36mm}
-.line{width:22mm;height:.3mm;background:linear-gradient(90deg,transparent,#c8923a,transparent);margin:3mm 0 2.6mm}
+.in img{width:46mm}
+.line{width:18mm;height:.3mm;background:linear-gradient(90deg,transparent,#c8923a,transparent);margin:3mm 0 2.4mm}
+.mini{white-space:nowrap;font-size:1.9mm;letter-spacing:.3mm;color:#5a3f28;font-weight:700}
 .date{font-family:'Liberation Serif',serif;font-weight:700;font-size:4.2mm;letter-spacing:.2mm}
 .hr{font-size:2.1mm;letter-spacing:.5mm;margin-top:.9mm;color:#7a5a3a}
 .loc{font-family:'Liberation Serif',serif;font-weight:700;font-size:4.6mm;margin-top:2.6mm;color:#a86f12;line-height:1}
 .addr{font-size:2.1mm;letter-spacing:.35mm;margin-top:.9mm;line-height:1.35}
 """%BG
 CARD='''<div class=card>'''+SVG+'''<div class=frame></div><div class=in><img src="logo.png">
-<div class=line></div><div class=date>05 | DEZEMBRO | 26</div><div class=hr>SÁBADO · 13H ÀS 19H</div>
-<div class=loc>ASMC</div><div class=addr>CANOAS | RS<br>RUA NERCI PEREIRA FLORES, 179<br>SEDE SOCIAL</div></div></div>'''
+<div class=line></div><div class=mini>5 DE DEZEMBRO · ASMC · CANOAS</div></div></div>'''
 # card único 6x6
 (D/"card-sacola-6x6.html").write_text(f"""<!doctype html><meta charset=utf-8><style>@page{{size:60mm 60mm;margin:0}}*{{margin:0;padding:0;box-sizing:border-box}}html,body{{width:60mm;height:60mm}}{CARD_CSS}</style>{CARD}""",encoding="utf-8")
 # folha A4: 3 colunas x 4 linhas, cards encostados, marcas de corte nas margens
