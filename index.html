@@ -10386,7 +10386,7 @@ window._tentarSyncAgora = function(){
 };
 
 window._textoSync = function(agora){
-  var ver='v27/11-c111';
+  var ver='v12/12-c112';
   var e=window._syncEstado||{}, t=0;
   try{ t=parseFloat(localStorage.getItem('ts_ultimaSync')||'0'); }catch(x){}
   agora = agora || Date.now();
@@ -18876,6 +18876,142 @@ else appLockInit();
     ev.preventDefault();
     abrir(sel);
   }, true);
+})();
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   PEDIDOS QUE CHEGAM PELA PLANILHA — aba "📥 Entrada" (12/12/2026)
+   Palavras dela: "posso te usar para alimentar o meu app?"
+
+   POR QUE UMA ABA SÓ DE ENTRADA
+   O script reescreve as abas Pedidos, Financeiro, Estoque e Clientes inteiras
+   a cada sincronização, e apaga e regrava a aba SYNC. O que fosse escrito
+   nelas sumia. A aba "📥 Entrada" o script nunca apaga: ele só cria o
+   cabeçalho se faltar e marca "✓ no app" nas linhas que já viraram pedido.
+
+   COMO FUNCIONA
+   - Cada linha tem um Código (o script preenche sozinho).
+   - O pedido nasce com id "ent_<código>". Dois aparelhos que importem a
+     mesma linha criam o MESMO id, e a mesclagem junta os dois em um só.
+     O sinal no Financeiro usa "ent_fin_<código>", pelo mesmo motivo.
+   - Pedido importado e depois excluído no app não volta: a lápide dele
+     segura, e a linha já está marcada "✓ no app" na planilha.
+   - Só importa com a tela livre (formulário fechado) e num aparelho que já
+     tem os dados: num aparelho vazio, o envio automático que vem depois do
+     save() mandaria para a planilha quase nada.                          */
+(function(){
+  'use strict';
+  var K_IMP = 'ts_entrada_importados';
+  var rodando = false;
+
+  function lerImportados(){ try{ return JSON.parse(localStorage.getItem(K_IMP)||'[]'); }catch(e){ return []; } }
+  function gravarImportados(l){ try{ localStorage.setItem(K_IMP, JSON.stringify(l.slice(-500))); }catch(e){} }
+  function num(v){
+    if (typeof v === 'number') return Math.round(v*100)/100;
+    var s = String(v==null?'':v).replace(/[^\d,.-]/g,'');
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g,'').replace(',', '.');
+    return Math.round((parseFloat(s)||0)*100)/100;
+  }
+  function travado(){
+    var ov = document.getElementById('app-lock');
+    return !!(ov && ov.style.display !== 'none');
+  }
+
+  /* cria o pedido de uma linha da aba (sem salvar) */
+  function montarPedido(l){
+    var cod = String(l.codigo);
+    var p = {
+      id:          'ent_' + cod,
+      entradaCodigo: cod,
+      cliente:     String(l.cliente||'').trim(),
+      whats:       String(l.whats||'').trim(),
+      produto:     String(l.produto||'').trim(),
+      valor:       num(l.valor),
+      sinal:       num(l.sinal),
+      dataEntrega: String(l.dataEntrega||'').trim(),
+      status:      'Novo',
+      pgto:        String(l.pgto||'').trim() || 'PIX',
+      origem:      String(l.origem||'').trim(),
+      campanha:    '',
+      obs:         String(l.obs||'').trim(),
+      endereco:    { cep:'', rua:'', numero:'', bairro:'', cidade:'' },
+      itens:       [],
+      materiais:   [],
+      custo:       0,
+      custoReal:   0,
+      criadoEm:    new Date().toISOString()
+    };
+    return p;
+  }
+
+  window._puxarEntradaPedidos = async function(manual){
+    if (typeof SYNC_URL === 'undefined' || !SYNC_URL || rodando) return 0;
+    if (travado()) return 0;
+    if (!pedidos.length) { if (manual) toast('⚠️ Este aparelho ainda não tem os pedidos. Sincronize antes.'); return 0; }
+    if (window._telaOcupada && window._telaOcupada()) { if (manual) toast('Feche o formulário e tente de novo.'); return 0; }
+    rodando = true;
+    try {
+      var res  = await fetch(_su('modo=entrada&v=' + Date.now()));
+      var json = await res.json();
+      if (json.status !== 'ok' || !json.data || !Array.isArray(json.data.entrada)) {
+        if (manual) toast('Não consegui ler a aba Entrada da planilha.');
+        return 0;
+      }
+      /* pode ter aberto um formulário enquanto a planilha respondia */
+      if (window._telaOcupada && window._telaOcupada()) return 0;
+
+      var jaImp = lerImportados(), mudouLista = false, novos = [];
+      json.data.entrada.forEach(function(l){
+        if (!l || !l.codigo || !String(l.cliente||'').trim()) return;
+        var cod = String(l.codigo), id = 'ent_' + cod;
+        if (jaImp.indexOf(cod) >= 0) return;
+        var existe = pedidos.some(function(p){ return p && p.id === id; });
+        var excluido = (typeof tumbas !== 'undefined') && tumbas.some(function(t){ return t && t.id === id; });
+        if (existe || excluido) { jaImp.push(cod); mudouLista = true; return; }
+        novos.push(l);
+      });
+
+      novos.forEach(function(l){
+        var p = montarPedido(l);
+        pedidos.unshift(p);
+        jaImp.push(p.entradaCodigo);
+        if (p.sinal > 0) {
+          var idFin = 'ent_fin_' + p.entradaCodigo;
+          if (!financeiro.some(function(f){ return f && f.id === idFin; })) {
+            financeiro.unshift({
+              id: idFin, tipo:'Receita', cat:'Receita Vendas',
+              valor: p.sinal,
+              desc: 'Sinal — ' + (p.produto||'Pedido') + ' | ' + p.cliente,
+              data: today(), pgto: p.pgto
+            });
+          }
+        }
+        if (typeof sincronizarCliente === 'function') { try{ sincronizarCliente(p); }catch(e){} }
+      });
+
+      if (novos.length || mudouLista) gravarImportados(jaImp);
+      if (novos.length) {
+        save();
+        if (typeof renderScreen === 'function' && typeof currentScreen !== 'undefined') { try{ renderScreen(currentScreen); }catch(e){} }
+        toast('📥 ' + novos.length + (novos.length === 1 ? ' pedido novo chegou' : ' pedidos novos chegaram') + ' da planilha');
+      } else if (manual) {
+        toast('Nenhum pedido novo na planilha.');
+      }
+      return novos.length;
+    } catch (e) {
+      console.warn('[entrada] leitura', e);
+      if (manual) toast('Não consegui falar com a planilha.');
+      return 0;
+    } finally {
+      rodando = false;
+    }
+  };
+
+  /* mesmo ritmo da sincronização: a cada minuto, ao abrir e ao voltar pro app */
+  setInterval(function(){ window._puxarEntradaPedidos(false); }, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(function(){ window._puxarEntradaPedidos(false); }, 8000); });
+  window.addEventListener('load', function(){ setTimeout(function(){ window._puxarEntradaPedidos(false); }, 8000); });
 })();
 </script>
 
