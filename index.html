@@ -1570,6 +1570,12 @@ window._imgMarca = function(classe){
         <label class="form-label">Produto / Evento *</label>
         <input class="form-input" id="p-produto" name="p-produto-desc" placeholder="Ex: Kit aniversário unicórnio" list="produto-datalist" onfocus="popularProdutoDatalist()" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" data-1p-ignore>
         <datalist id="produto-datalist"></datalist>
+        <select class="form-select" id="p-linha" style="margin-top:6px">
+          <option value="">Linha: escolher (balões ou personalizados)</option>
+          <option value="Balões">🎈 Balões</option>
+          <option value="Personalizados">🎁 Personalizados</option>
+          <option value="Balões + personalizados">🎈🎁 Balões + personalizados</option>
+        </select>
       </div>
       <div class="form-group" id="puxar-catalogo-group">
         <label class="form-label"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><path d="M4 5h6v15H4ZM10 5h4v15h-4ZM14 6l4 .8-2.6 13L11 19"/></svg> 2. Não é um kit? Escolha um item avulso</label>
@@ -2592,7 +2598,7 @@ function renderPedidos() {
             ${(p.itens&&p.itens.length&&p.itens[0].nome)?`<div class="li-sub" style="color:var(--brown);font-weight:600"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg> ${_primeiroItem(p)}</div>`:''}
             ${p.obs?`<div class="li-sub" style="color:var(--gray-d);font-style:italic"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><path d="M4 4h11l5 5v11H4Z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 16h5"/></svg> ${p.obs}</div>`:''}
             <div style="margin-top:3px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
-              ${statusBadge(p.status)}<span style="font-size:10px;color:var(--gray-d)">· ${fmtDate(p.dataEntrega)}</span>
+              ${statusBadge(p.status)}<span style="font-size:10px;color:var(--gray-d)">· ${fmtDate(p.dataEntrega)}</span>${p.cat?`<span style="font-size:10px;color:var(--gray-d)">· ${p.cat}</span>`:''}
             </div>
           </div>
           <div class="li-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
@@ -2601,7 +2607,6 @@ function renderPedidos() {
             ${p.custo?`<span style="font-size:10px;color:${(window._lucroPedido(p))>=0?'var(--green)':'var(--red)'};font-weight:700"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><path d="M9.5 3h5l-1 3h-3Z"/><path d="M8.5 6c-3 2.5-4.5 6-4.5 9a5 5 0 0 0 5 6h6a5 5 0 0 0 5-6c0-3-1.5-6.5-4.5-9"/><path d="M12 11v6M10 13.5h3a1.5 1.5 0 0 1 0 3h-3"/></svg> ${fmt((p.valor||0)-(p.custo||0))}</span>`:''}
             <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px">
               <button onclick="event.stopPropagation();gerarImagemRecibo('${p.id}')" style="font-size:10px;background:var(--pink-l);color:var(--pink);border:none;border-radius:12px;padding:3px 8px;cursor:pointer;font-weight:700"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 4 3 3-2 4 3"/></svg> Recibo</button>
-              <button onclick="event.stopPropagation();enviarLembreteWhatsApp('${p.id}')" style="font-size:10px;background:#dcfce7;color:#15803d;border:none;border-radius:12px;padding:3px 8px;cursor:pointer;font-weight:700"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg> Lembrete</button>
               <button onclick="event.stopPropagation();duplicarPedido('${p.id}')" style="font-size:10px;background:var(--cyan-l);color:var(--cyan-d);border:none;border-radius:12px;padding:3px 8px;cursor:pointer;font-weight:700"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h4"/></svg> Duplic.</button>
             </div>
             ${p.status==='Cancelado'?`<button onclick="excluirPedidoPermanente('${p.id}')" style="font-size:10px;background:var(--red-l);color:var(--red);border:none;border-radius:10px;padding:2px 8px;cursor:pointer;font-weight:700"><svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.16em;flex-shrink:0"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg> Excluir</button>`:''}
@@ -2807,6 +2812,7 @@ function salvarPedido() {
     origem:     document.getElementById('p-origem') ? document.getElementById('p-origem').value : '',
     campanha:   document.getElementById('p-campanha') ? document.getElementById('p-campanha').value : '',
     obs:        document.getElementById('p-obs').value,
+    cat:        '',
     endereco: {
       cep:    (document.getElementById('p-cep')||{}).value||'',
       rua:    (document.getElementById('p-endereco')||{}).value||'',
@@ -2823,6 +2829,9 @@ function salvarPedido() {
 
   // Busca estado anterior (para comparar sinal)
   const anterior = pedidos.find(p=>p.id===id);
+  /* 12/12/2026 — LINHA (balões x personalizados). Se ela não escolher, o app
+     tenta adivinhar pelo produto, observação e itens. */
+  obj.cat = ((document.getElementById('p-linha')||{}).value) || window._adivinharLinha(obj) || '';
 
   /* 26/11/2026 — EDITAR PEDIDO ENTREGUE DESCONTAVA O ESTOQUE DE NOVO.
      O formulário monta o pedido do zero, e as anotações que o app guarda
@@ -2957,6 +2966,7 @@ function editarPedido(id) {
   document.getElementById('p-status').value   = p.status||'Novo';
   document.getElementById('p-pgto').value     = p.pgto||'PIX';
   if (document.getElementById('p-origem')) document.getElementById('p-origem').value = p.origem||'';
+  if (document.getElementById('p-linha')) document.getElementById('p-linha').value = p.cat||'';
   try{ window._prepararCampanhaNoPedido(p.campanha||''); }catch(e){}
   document.getElementById('p-obs').value      = p.obs||'';
   var _end=p.endereco||{};
@@ -5737,7 +5747,7 @@ function renderAnalise() {
   var catMap = {};
   pedFilt.forEach(function(p) {
     if (p.status === 'Cancelado' || p.status === 'Orçamento') return;
-    var c = p.cat || 'Outros';
+    var c = p.cat || 'Sem linha';
     catMap[c] = (catMap[c]||0) + (p.valor||0);
   });
   var catLabels = Object.keys(catMap);
@@ -10386,7 +10396,7 @@ window._tentarSyncAgora = function(){
 };
 
 window._textoSync = function(agora){
-  var ver='v12/12-c112';
+  var ver='v12/12-c113';
   var e=window._syncEstado||{}, t=0;
   try{ t=parseFloat(localStorage.getItem('ts_ultimaSync')||'0'); }catch(x){}
   agora = agora || Date.now();
@@ -18942,6 +18952,7 @@ else appLockInit();
       custoReal:   0,
       criadoEm:    new Date().toISOString()
     };
+    try{ p.cat = window._adivinharLinha ? (window._adivinharLinha(p) || '') : ''; }catch(e){ p.cat=''; }
     return p;
   }
 
@@ -19012,6 +19023,210 @@ else appLockInit();
   setInterval(function(){ window._puxarEntradaPedidos(false); }, 60000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(function(){ window._puxarEntradaPedidos(false); }, 8000); });
   window.addEventListener('load', function(){ setTimeout(function(){ window._puxarEntradaPedidos(false); }, 8000); });
+})();
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   12/12/2026 — MELHORIAS QUE ELA ESCOLHEU (v12/12-c113)
+   Palavras dela: "1. essa mensagem no whats não uso, pode exluir, sempre
+   envio o recibo / 2. perfeito / 3. ótimo / ... 5. ana laura eu corriji,
+   as outras pode marcar como pago / 6. pode corrigir"
+
+   A) LINHA DO PEDIDO (balões x personalizados) — campo "cat" do pedido.
+      O formulário tem a escolha; se ficar em branco, o app adivinha pelo
+      produto, observação e itens. A planilha já tinha a coluna Categoria
+      (o script grava p.cat) e o gráfico "Receita por categoria" já soma
+      por p.cat.
+   B) GASTOS QUE CHEGAM PELA PLANILHA — aba "📥 Despesas". Mesmo desenho
+      da aba Entrada: o script nunca apaga a aba, cada linha ganha um
+      Código, o lançamento nasce com id "desp_<código>" (dois aparelhos
+      criam o MESMO id e a mesclagem junta), e o script marca "✓ no app".
+   C) ACERTO ÚNICO DOS DADOS — marca como pagos Karina (169,20), Vivi
+      Massagem (69,90) e Amanda Barbosa (129,90), tira o "Pagto final" de
+      R$ 180 da Cristina Matuella lançado 2x em 15/06 e preenche a linha
+      dos pedidos antigos. Ids fixos e checagem antes de mexer: rodar em
+      dois aparelhos dá o mesmo resultado.                               */
+(function(){
+  'use strict';
+
+  /* ── A) adivinhar a linha ───────────────────────────────────────── */
+  function semAcento(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+  window._adivinharLinha = function(p){
+    if (!p) return '';
+    var t = semAcento([p.produto, p.obs].concat((p.itens||[]).map(function(i){ return i && i.nome; })).join(' '));
+    var b  = /cromad|candy|rose ?gold|\bcores?\b|\bbal(ao|oes)\b|bubble|\barco\b|\bfoil\b|encapsulad|arranjo|painel|\bnumero \d|bexiga|\bled\b/.test(t);
+    var pz = /caneca|xicara|caixa|\bkit|polaroid|convite|\bmdf\b|chaveiro|porta.?chave|topo de bolo|topper|bandeirinha|chocolate|bombo|cesta|camiseta|\bcopo|dindo|benca|pires|colher|vinil|licor|mascote|sublima|quadro|porta.?retrato|\bplaca|\btag|adesivo|lembrancinha|personaliza|\btema\b|\blogo\b/.test(t);
+    if (b && pz) return 'Balões + personalizados';
+    if (b) return 'Balões';
+    if (pz) return 'Personalizados';
+    if (/dias? d[oa]s? (pais|maes|namorad|professor|avos)|revelac|dindo|padrinho/.test(t)) return 'Personalizados';
+    return '';
+  };
+
+  function travado(){ var ov = document.getElementById('app-lock'); return !!(ov && ov.style.display !== 'none'); }
+  function ocupada(){ return !!(window._telaOcupada && window._telaOcupada()); }
+  function num(v){
+    if (typeof v === 'number') return Math.round(v*100)/100;
+    var s = String(v==null?'':v).replace(/[^\d,.-]/g,'');
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g,'').replace(',', '.');
+    return Math.round((parseFloat(s)||0)*100)/100;
+  }
+  function redesenhar(){ if (typeof renderScreen === 'function' && typeof currentScreen !== 'undefined') { try{ renderScreen(currentScreen); }catch(e){} } }
+
+  /* ── B) gastos da aba "📥 Despesas" ─────────────────────────────── */
+  var FIXAS = ['Aluguel / Espaço','Energia elétrica','Internet','Celular / Telefone','MEI / DAS','Plataformas (Canva etc.)','Contador','Outros Fixos'];
+  var VARIAVEIS = ['Material/Insumos','Embalagem','Manutenção/Peças','Frete/Entrega','Combustível','Taxas (cartão/maquininha)','Marketing/Anúncios','Outros'];
+  function acharNaLista(lista, txt){
+    var t = semAcento(txt); if (!t) return '';
+    for (var i=0;i<lista.length;i++){ if (semAcento(lista[i]) === t) return lista[i]; }
+    for (var j=0;j<lista.length;j++){ var a = semAcento(lista[j]).split(/[^a-z]+/)[0]; if (a && a.length>3 && t.indexOf(a) >= 0) return lista[j]; }
+    return '';
+  }
+  window._classificarDespesa = function(l){
+    var desc = semAcento(l.desc), tipoTxt = semAcento(l.tipo), catTxt = String(l.cat||'').trim();
+    var tipo = /fix/.test(tipoTxt) ? 'Despesa Fixa' : /invest/.test(tipoTxt) ? 'Investimento' : 'Despesa Variável';
+    var cat = '';
+    if (tipo === 'Despesa Fixa') cat = acharNaLista(FIXAS, catTxt);
+    else if (tipo === 'Despesa Variável') cat = acharNaLista(VARIAVEIS, catTxt);
+    else cat = catTxt;
+    if (!cat && (!tipoTxt || tipo === 'Despesa Fixa')) {
+      if (/aluguel/.test(desc)) { tipo='Despesa Fixa'; cat='Aluguel / Espaço'; }
+      else if (/\bdas\b|\bmei\b/.test(desc)) { tipo='Despesa Fixa'; cat='MEI / DAS'; }
+      else if (/energia|\bluz\b|\bceee\b/.test(desc)) { tipo='Despesa Fixa'; cat='Energia elétrica'; }
+      else if (/internet|wi.?fi/.test(desc)) { tipo='Despesa Fixa'; cat='Internet'; }
+      else if (/celular|telefone|recarga/.test(desc)) { tipo='Despesa Fixa'; cat='Celular / Telefone'; }
+      else if (/canva|capcut|assinatura/.test(desc)) { tipo='Despesa Fixa'; cat='Plataformas (Canva etc.)'; }
+      else if (/contador|contabil/.test(desc)) { tipo='Despesa Fixa'; cat='Contador'; }
+    }
+    if (!cat && tipo === 'Despesa Variável') {
+      if (/correio|frete|entrega|\buber\b|\b99\b|motoboy|sedex/.test(desc)) cat='Frete/Entrega';
+      else if (/gasolina|combust|posto|etanol/.test(desc)) cat='Combustível';
+      else if (/anuncio|impulsion|\bmeta\b|facebook|instagram|\bads\b|trafego/.test(desc)) cat='Marketing/Anúncios';
+      else if (/embalag|sacola|celofane|papel de seda|fita/.test(desc)) cat='Embalagem';
+      else if (/taxa|maquininha|tarifa/.test(desc)) cat='Taxas (cartão/maquininha)';
+      else if (/conserto|manutenc|peca|bomba|compressor/.test(desc)) cat='Manutenção/Peças';
+      else cat='Material/Insumos';
+    }
+    if (!cat) cat = tipo === 'Despesa Fixa' ? 'Outros Fixos' : 'Outros';
+    return { tipo: tipo, cat: cat };
+  };
+  function dataISO(v){
+    var s = String(v||'').trim();
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1]+'-'+m[2]+'-'+m[3];
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if (m) { var a = m[3].length===2 ? '20'+m[3] : m[3]; return a+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); }
+    return today();
+  }
+  window._montarDespesa = function(l){
+    var cod = String(l.codigo), c = window._classificarDespesa(l);
+    return { id:'desp_'+cod, despesaCodigo:cod, tipo:c.tipo, cat:c.cat, valor:num(l.valor),
+             desc:String(l.desc||'').trim() || c.cat, data:dataISO(l.data), pgto:String(l.pgto||'').trim() || 'PIX' };
+  };
+
+  var K_DESP = 'ts_despesas_importadas', rodandoD = false;
+  function lerImp(){ try{ return JSON.parse(localStorage.getItem(K_DESP)||'[]'); }catch(e){ return []; } }
+  function gravarImp(l){ try{ localStorage.setItem(K_DESP, JSON.stringify(l.slice(-800))); }catch(e){} }
+
+  window._puxarDespesas = async function(manual){
+    if (typeof SYNC_URL === 'undefined' || !SYNC_URL || rodandoD) return 0;
+    if (travado() || !pedidos.length || ocupada()) return 0;
+    rodandoD = true;
+    try {
+      var res = await fetch(_su('modo=despesas&v=' + Date.now()));
+      var json = await res.json();
+      /* script antigo (sem a aba Despesas) responde outra coisa: fica quieto */
+      if (json.status !== 'ok' || !json.data || !Array.isArray(json.data.despesas)) return 0;
+      if (ocupada()) return 0;
+      var jaImp = lerImp(), mudou = false, novos = [];
+      json.data.despesas.forEach(function(l){
+        if (!l || !l.codigo || !(num(l.valor) > 0)) return;
+        var cod = String(l.codigo), id = 'desp_' + cod;
+        if (jaImp.indexOf(cod) >= 0) return;
+        var existe = financeiro.some(function(f){ return f && f.id === id; });
+        var excluido = (typeof tumbas !== 'undefined') && tumbas.some(function(t){ return t && t.id === id; });
+        if (existe || excluido) { jaImp.push(cod); mudou = true; return; }
+        novos.push(window._montarDespesa(l));
+      });
+      novos.forEach(function(f){ financeiro.unshift(f); jaImp.push(f.despesaCodigo); });
+      if (novos.length || mudou) gravarImp(jaImp);
+      if (novos.length) {
+        save(); redesenhar();
+        toast('📥 ' + novos.length + (novos.length === 1 ? ' gasto chegou' : ' gastos chegaram') + ' da planilha');
+      }
+      return novos.length;
+    } catch (e) {
+      console.warn('[despesas] leitura', e);
+      return 0;
+    } finally { rodandoD = false; }
+  };
+  setInterval(function(){ window._puxarDespesas(false); }, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(function(){ window._puxarDespesas(false); }, 11000); });
+  window.addEventListener('load', function(){ setTimeout(function(){ window._puxarDespesas(false); }, 11000); });
+
+  /* ── C) acerto único ────────────────────────────────────────────── */
+  var K_ACERTO = 'ts_acerto_1212';
+  function so1(lista){ return lista.length === 1 ? lista[0] : null; }
+  window._acertoDados1212 = function(){
+    var log = [];
+    function marcarPago(p, lancar){
+      if (!p) return;
+      var restante = Math.round(((p.valor||0) - (p.sinal||0))*100)/100;
+      if (restante <= 0.01) return;
+      p.sinal = p.valor;
+      log.push('pago: ' + p.cliente);
+      if (lancar) {
+        var idF = 'acerto_' + p.id;
+        if (!financeiro.some(function(f){ return f && f.id === idF; })) {
+          financeiro.unshift({ id:idF, tipo:'Receita', cat:'Receita Vendas', valor:restante,
+            desc:'Pagto final — ' + (p.produto||'Pedido') + ' | ' + p.cliente,
+            data: p.dataEntrega || today(), pgto: p.pgto || 'PIX' });
+          log.push('recebimento: ' + p.cliente);
+        }
+      }
+    }
+    function cli(p, nome){ return semAcento(p && p.cliente).indexOf(nome) >= 0; }
+    function val(p, v){ return Math.abs((p.valor||0) - v) < 0.01; }
+
+    /* Karina 169,20 e Amanda Barbosa 129,90: não há recebimento no Financeiro */
+    marcarPago(so1(pedidos.filter(function(p){ return cli(p,'karina') && val(p,169.2) && p.status==='Entregue'; })), true);
+    marcarPago(so1(pedidos.filter(function(p){ return cli(p,'amanda barbosa') && val(p,129.9) && p.status==='Entregue'; })), true);
+    /* Vivi Massagem 69,90: o recebimento de 06/06 já está no Financeiro */
+    marcarPago(so1(pedidos.filter(function(p){ return cli(p,'vivi') && val(p,69.9) && p.status==='Entregue'; })), false);
+
+    /* Cristina Matuella: "Pagto final" de 180 em 15/06 lançado duas vezes.
+       Fica o de menor id; os dois aparelhos escolhem o mesmo. */
+    var dup = financeiro.filter(function(f){
+      return f && f.tipo === 'Receita' && Math.abs((f.valor||0)-180) < 0.01 && f.data === '2026-06-15'
+        && /pagto final/i.test(f.desc||'') && /cristina matuella/.test(semAcento(f.desc));
+    }).sort(function(a,b){ return String(a.id) < String(b.id) ? -1 : 1; });
+    if (dup.length >= 2) {
+      var tirar = dup.slice(1).map(function(f){ return f.id; });
+      financeiro = financeiro.filter(function(f){ return !(f && tirar.indexOf(f.id) >= 0); });
+      log.push('duplicado removido: Cristina Matuella x' + tirar.length);
+    }
+
+    /* linha dos pedidos antigos */
+    var n = 0;
+    pedidos.forEach(function(p){ if (p && !p.cat) { var c = window._adivinharLinha(p); if (c) { p.cat = c; n++; } } });
+    if (n) log.push('linha preenchida: ' + n);
+    return log;
+  };
+  function tentarAcerto(){
+    try {
+      if (localStorage.getItem(K_ACERTO)) return true;
+      if (travado() || ocupada() || pedidos.length < 50 || !financeiro.length) return false;
+      var log = window._acertoDados1212();
+      if (log.length) { save(); redesenhar(); }
+      localStorage.setItem(K_ACERTO, new Date().toISOString());
+      console.log('[acerto 12/12]', log);
+      return true;
+    } catch (e) { console.warn('[acerto 12/12]', e); return false; }
+  }
+  /* espera a nuvem trazer os dados mais novos antes de mexer */
+  window.addEventListener('load', function(){
+    setTimeout(function tenta(){ if (!tentarAcerto()) setTimeout(tenta, 60000); }, 25000);
+  });
 })();
 </script>
 
