@@ -10396,7 +10396,7 @@ window._tentarSyncAgora = function(){
 };
 
 window._textoSync = function(agora){
-  var ver='v13/12-c114';
+  var ver='v13/12-c115';
   var e=window._syncEstado||{}, t=0;
   try{ t=parseFloat(localStorage.getItem('ts_ultimaSync')||'0'); }catch(x){}
   agora = agora || Date.now();
@@ -19277,9 +19277,15 @@ else appLockInit();
     return estoque.some(function(e){ return e && Array.isArray(e.itensCods) && e.itensCods.indexOf(cod) >= 0; });
   }
   function acharEstoque(nome){
-    var k = chave(nome); if (!k) return null;
-    return estoque.filter(function(e){ return e && chave(e.nome) === k; })[0] || null;
+    return acharTodos(nome)[0] || null;
   }
+  function acharTodos(nome){
+    var k = chave(nome); if (!k) return [];
+    return estoque.filter(function(e){ return e && chave(e.nome) === k; });
+  }
+  /* coluna "Trocar preço": SIM = o custo da linha vale, mesmo se for menor
+     ("tudo o que for cromado ou liso pode ser nesse valor", 13/12) */
+  function querTrocar(v){ var t = semAcento(v).trim(); return t === 'sim' || t === 's' || t === 'x' || t === 'true' || v === true; }
   function acharPedido(l){
     var cli = chave(l.cliente); if (!cli) return { p:null, ok:true };
     var data = String(l.dataEntrega||'').trim();
@@ -19304,17 +19310,23 @@ else appLockInit();
   /* aplica uma linha; devolve false se tem que esperar */
   function aplicar(l){
     var cod = String(l.codigo);
-    var qtd = num(l.qtd), custo = R2(num(l.custo));
-    if (!(qtd > 0)) return false;
+    var qtd = num(l.qtd), custo = R2(num(l.custo)), trocar = querTrocar(l.trocar);
+    if (qtd < 0 || !(qtd > 0 || (trocar && custo > 0))) return false;
     var alvo = acharPedido(l);
     if (!alvo.ok) {
       if (!avisou[cod]) { avisou[cod] = 1; toast('⚠️ Planilha: não achei UM pedido só de "' + l.cliente + '" para ' + l.nome + '. Confira o nome e a data.'); }
       return false;
     }
-    var it = acharEstoque(l.nome);
+    var todos = acharTodos(l.nome), it = todos[0] || null;
+    if (!it && !(qtd > 0)) {   /* linha só de preço com nome que não existe: espera e avisa */
+      if (!avisou[cod]) { avisou[cod] = 1; toast('⚠️ Planilha: não achei "' + l.nome + '" no estoque para trocar o preço.'); }
+      return false;
+    }
     if (it) {
       it.qtd = Math.round(((parseFloat(it.qtd)||0) + qtd)*1000)/1000;
-      if (custo > (parseFloat(it.preco)||0)) it.preco = custo;          // "Deixe os valores mais altos sempre."
+      if (trocar && custo > 0) {
+        todos.forEach(function(x){ x.preco = custo; });                 // mesmo nome escrito de outro jeito também
+      } else if (custo > (parseFloat(it.preco)||0)) it.preco = custo;   // "Deixe os valores mais altos sempre."
       if (!it.forn && l.forn) it.forn = String(l.forn).trim();
     } else {
       it = { id:'itn_' + cod, nome:String(l.nome).trim().toUpperCase(), cat:String(l.cat||'').trim() || 'Material/Insumos',
