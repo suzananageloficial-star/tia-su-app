@@ -10396,7 +10396,7 @@ window._tentarSyncAgora = function(){
 };
 
 window._textoSync = function(agora){
-  var ver='v13/12-c115';
+  var ver='v17/12-c116';
   var e=window._syncEstado||{}, t=0;
   try{ t=parseFloat(localStorage.getItem('ts_ultimaSync')||'0'); }catch(x){}
   agora = agora || Date.now();
@@ -19384,6 +19384,174 @@ else appLockInit();
   setInterval(function(){ window._puxarItens(false); }, 60000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(function(){ window._puxarItens(false); }, 14000); });
   window.addEventListener('load', function(){ setTimeout(function(){ window._puxarItens(false); }, 14000); });
+})();
+</script>
+
+<script>
+/* ── ABA "📥 Atualizações" DA PLANILHA (17/12/2026) ─────────────────
+   A Suzana pediu: "Consegue ajustar a planilha para fazer isso?" — mudar
+   a situação do pedido (ex.: Entregue) e o pagamento sem abrir o app.
+
+   Mesmo desenho das abas Entrada, Despesas e Itens: o script nunca apaga
+   a aba, cada linha ganha um Código e o script marca "✓ no app".
+
+   CADA LINHA MUDA UM PEDIDO QUE JÁ EXISTE
+   - Acha o pedido pela cliente (e pela data de entrega, se ela tiver mais
+     de um). Se não bate com UM pedido só, a linha espera e a planilha
+     mostra o aviso na coluna Situação.
+   - Nova situação: aceita os nomes do app (Pendente, Em produção, Arte
+     Pronta, Entregue, Cancelado...). Ao virar "Entregue" dá baixa no
+     estoque; ao sair de "Entregue", devolve.
+   - "Entregue" por aqui NÃO quita sozinho (dá para entregar e receber
+     depois). Só entra no Financeiro o que estiver em "Valor recebido";
+     "tudo" recebe o que falta.
+   - Não repete: o código da linha fica no pedido (atualizacoesCods) e o
+     recebimento nasce com id "atu_fin_<código>".                        */
+(function(){
+  'use strict';
+  var K_IMP = 'ts_atualiza_importados', rodando = false, avisou = {};
+  function lerImp(){ try{ return JSON.parse(localStorage.getItem(K_IMP)||'[]'); }catch(e){ return []; } }
+  function gravarImp(l){ try{ localStorage.setItem(K_IMP, JSON.stringify(l.slice(-800))); }catch(e){} }
+  function semAcento(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function chave(s){ return semAcento(s).replace(/[^a-z0-9]+/g,' ').trim(); }
+  function R2(v){ return Math.round((parseFloat(v)||0)*100)/100; }
+  function num(v){
+    if (typeof v === 'number') return Math.round(v*100)/100;
+    var s = String(v==null?'':v).replace(/[^\d,.-]/g,'');
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g,'').replace(',', '.');
+    return Math.round((parseFloat(s)||0)*100)/100;
+  }
+  function hojeLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  function dataBR(iso){ var m = String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : ''; }
+  function travado(){ var ov = document.getElementById('app-lock'); return !!(ov && ov.style.display !== 'none'); }
+  function ocupada(){ return !!(window._telaOcupada && window._telaOcupada()); }
+  function redesenhar(){ if (typeof renderScreen === 'function' && typeof currentScreen !== 'undefined') { try{ renderScreen(currentScreen); }catch(e){} } }
+
+  var STATUS = {
+    'novo':'Novo', 'pendente':'Novo',
+    'orcamento':'Orçamento',
+    'em andamento':'Em andamento', 'em producao':'Em andamento', 'producao':'Em andamento',
+    'pronto':'Pronto', 'arte pronta':'Pronto',
+    'saiu para entrega':'Saiu para entrega',
+    'entregue':'Entregue',
+    'cancelado':'Cancelado'
+  };
+  function statusDe(v){ var k = chave(v); return k ? (STATUS[k] || null) : ''; }
+  function pgtoDe(v){
+    var k = chave(v); if (!k) return '';
+    if (k === 'pix') return 'PIX';
+    if (k.indexOf('dinheiro') >= 0) return 'Dinheiro';
+    if (k.indexOf('credito') >= 0) return 'Cartão crédito';
+    if (k.indexOf('debito') >= 0) return 'Cartão débito';
+    if (k.indexOf('transfer') >= 0 || k === 'ted' || k === 'doc') return 'Transferência';
+    return String(v).trim();
+  }
+  function ehTudo(v){ var k = chave(v); return k === 'tudo' || k === 'total' || k === 'quitado' || k === 'quitou' || k === 'o que falta'; }
+
+  function jaAplicado(cod){
+    return pedidos.some(function(p){ return p && Array.isArray(p.atualizacoesCods) && p.atualizacoesCods.indexOf(cod) >= 0; });
+  }
+  function acharPedido(l){
+    var cli = chave(l.cliente); if (!cli) return { p:null, n:0 };
+    var data = String(l.dataEntrega||'').trim();
+    var lista = pedidos.filter(function(p){
+      if (!p) return false;
+      var c = chave(p.cliente); if (!c) return false;
+      if (c.indexOf(cli) < 0 && cli.indexOf(c) < 0) return false;
+      return !data || String(p.dataEntrega||'').slice(0,10) === data;
+    });
+    /* sem data: se só um dela ainda está aberto, é esse */
+    if (lista.length > 1 && !data) {
+      var abertos = lista.filter(function(p){ return p.status !== 'Entregue' && p.status !== 'Cancelado'; });
+      if (abertos.length === 1) return { p:abertos[0], n:1 };
+    }
+    return lista.length === 1 ? { p:lista[0], n:1 } : { p:null, n:lista.length };
+  }
+  function avisar(cod, msg){
+    if (avisou[cod] === msg) return;
+    avisou[cod] = msg;
+    toast('⚠️ Planilha (Atualizações): ' + msg);
+    try { fetch(_su('modo=atualizacao_aviso&cod=' + encodeURIComponent(cod) + '&msg=' + encodeURIComponent(msg) + '&v=' + Date.now())); } catch(e){}
+  }
+
+  /* aplica uma linha; devolve o nome da cliente, ou false se tem que esperar */
+  function aplicar(l){
+    var cod = String(l.codigo);
+    var novoStatus = statusDe(l.status);
+    if (novoStatus === null) { avisar(cod, 'não conheço a situação "' + l.status + '". Use Pendente, Em produção, Arte Pronta, Entregue ou Cancelado.'); return false; }
+    var tudo = ehTudo(l.recebido), rec = tudo ? 0 : num(l.recebido), valor = num(l.valor);
+    var pg = pgtoDe(l.pgto), obs = String(l.obs||'').trim();
+    if (rec < 0 || valor < 0) { avisar(cod, 'valor negativo, confira a linha.'); return false; }
+    if (!novoStatus && !tudo && !(rec > 0) && !(valor > 0) && !pg && !obs) { avisar(cod, 'a linha não diz o que mudar.'); return false; }
+    var alvo = acharPedido(l);
+    if (!alvo.p) {
+      avisar(cod, alvo.n ? ('achei ' + alvo.n + ' pedidos de "' + l.cliente + '". Ponha a data de entrega.') : ('não achei pedido de "' + l.cliente + '"' + (l.dataEntrega ? ' com entrega ' + dataBR(l.dataEntrega) : '') + '.'));
+      return false;
+    }
+    var p = alvo.p, antes = p.status;
+
+    if (valor > 0) p.valor = valor;
+    if (pg) p.pgto = pg;
+    if (obs) p.obs = (p.obs ? String(p.obs).replace(/\s+$/,'') + '\n' : '') + '[' + dataBR(hojeLocal()) + '] ' + obs;
+
+    /* recebimento: só o que a linha manda */
+    if (tudo) rec = R2((parseFloat(p.valor)||0) - (parseFloat(p.sinal)||0));
+    if (rec > 0.009) {
+      var idFin = 'atu_fin_' + cod;
+      if (!financeiro.some(function(f){ return f && f.id === idFin; })) {
+        financeiro.unshift({ id:idFin, tipo:'Receita', cat:'Receita Vendas', valor:R2(rec),
+          desc:'Recebimento — ' + (p.produto||'Pedido') + ' | ' + (p.cliente||''),
+          data:l.dataReceb || hojeLocal(), pgto: pg || p.pgto || 'PIX' });
+      }
+      p.sinal = R2((parseFloat(p.sinal)||0) + rec);
+    }
+
+    /* situação */
+    if (novoStatus && novoStatus !== antes) {
+      p.status = novoStatus;
+      /* saiu de Entregue: estorna o recebimento automático da entrega, igual ao app */
+      if (antes === 'Entregue' && typeof aplicarRecebimentoEntrega === 'function') { try { aplicarRecebimentoEntrega(p); } catch(e){} }
+    }
+    /* baixa de estoque: desconta quando Entregue, devolve se saiu */
+    if (typeof sincronizarBaixaPedido === 'function') { try { sincronizarBaixaPedido(p, { silent:true }); } catch(e){ console.warn('[atualiza] baixa', e); } }
+
+    p.atualizacoesCods = (Array.isArray(p.atualizacoesCods) ? p.atualizacoesCods : []).concat([cod]).slice(-60);
+    return p.cliente || l.cliente;
+  }
+
+  window._puxarAtualizacoes = async function(manual){
+    if (typeof SYNC_URL === 'undefined' || !SYNC_URL || rodando) return 0;
+    if (travado() || !pedidos.length || ocupada()) return 0;
+    rodando = true;
+    try {
+      var res = await fetch(_su('modo=atualizacoes&v=' + Date.now()));
+      var json = await res.json();
+      /* script antigo (sem a aba Atualizações) responde outra coisa: fica quieto */
+      if (json.status !== 'ok' || !json.data || !Array.isArray(json.data.atualizacoes)) return 0;
+      if (ocupada()) return 0;
+      var jaImp = lerImp(), mudouLista = false, n = 0, nomes = {};
+      json.data.atualizacoes.forEach(function(l){
+        if (!l || !l.codigo || !String(l.cliente||'').trim()) return;
+        var cod = String(l.codigo);
+        if (jaImp.indexOf(cod) >= 0) return;
+        if (jaAplicado(cod)) { jaImp.push(cod); mudouLista = true; return; }
+        var quem = aplicar(l);
+        if (quem) { jaImp.push(cod); mudouLista = true; n++; nomes[quem] = 1; }
+      });
+      if (mudouLista) gravarImp(jaImp);
+      if (n) {
+        save(); redesenhar();
+        toast('✅ Planilha: ' + (n === 1 ? 'pedido atualizado' : n + ' pedidos atualizados') + ' — ' + Object.keys(nomes).join(', '));
+      }
+      return n;
+    } catch (e) {
+      console.warn('[atualiza] leitura', e);
+      return 0;
+    } finally { rodando = false; }
+  };
+  setInterval(function(){ window._puxarAtualizacoes(false); }, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(function(){ window._puxarAtualizacoes(false); }, 17000); });
+  window.addEventListener('load', function(){ setTimeout(function(){ window._puxarAtualizacoes(false); }, 17000); });
 })();
 </script>
 
