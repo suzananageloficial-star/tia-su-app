@@ -10396,7 +10396,7 @@ window._tentarSyncAgora = function(){
 };
 
 window._textoSync = function(agora){
-  var ver='v17/12-c116';
+  var ver='v18/12-c117';
   var e=window._syncEstado||{}, t=0;
   try{ t=parseFloat(localStorage.getItem('ts_ultimaSync')||'0'); }catch(x){}
   agora = agora || Date.now();
@@ -18928,6 +18928,96 @@ else appLockInit();
     return !!(ov && ov.style.display !== 'none');
   }
 
+  /* ── ITENS DE VENDA E MATERIAIS (18/12/2026) ───────────────────────
+     A Suzana: "Tá ficando assim não está no itens do pedido" e "tem que
+     incluir os materiais que usa ... não é para estar na observação".
+     A aba Entrada ganhou, depois da coluna Situação, grupos de 4 colunas:
+     Item N | Qtd N | R$ unit N | Materiais do item N.
+     Materiais: um por linha (ou separados por ";"), "nome: quantidade".
+     O nome do estoque é procurado (igual, ou o único que tem todas as
+     palavras); achando, o material vem ligado ao estoque, com o custo
+     dele. Os itens entram uma vez só (p.entradaItensOk): o que ela mudar
+     no app depois nunca é trocado pela planilha.                       */
+  function semAcento(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function chave(s){ return semAcento(s).replace(/[^a-z0-9]+/g,' ').trim(); }
+  function R2(v){ return Math.round((parseFloat(v)||0)*100)/100; }
+  function numQ(v){
+    if (typeof v === 'number') return Math.round(v*1000)/1000;
+    var s = String(v==null?'':v).replace(/[^\d,.-]/g,'');
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g,'').replace(',', '.');
+    return Math.round((parseFloat(s)||0)*1000)/1000;
+  }
+  function acharNoEstoque(nome){
+    var est = (typeof estoque !== 'undefined' && Array.isArray(estoque)) ? estoque : [];
+    var k = chave(nome); if (!k) return null;
+    var igual = est.filter(function(e){ return e && chave(e.nome) === k; });
+    if (igual.length) return igual[0];
+    var pal = k.split(' ');
+    var tem = est.filter(function(e){
+      if (!e) return false;
+      var pe = ' ' + chave(e.nome) + ' ';
+      return pal.every(function(w){ return pe.indexOf(' ' + w + ' ') >= 0; });
+    });
+    return tem.length === 1 ? tem[0] : null;
+  }
+  function lerMateriais(txt){
+    var out = [];
+    String(txt||'').split(/\n|;/).forEach(function(pedaco){
+      var t = pedaco.replace(/^[\s\-•*·]+/, '').trim(); if (!t) return;
+      var nome = t, qtd = 1, m;
+      if ((m = t.match(/^(.*?)\s*[:=]\s*([\d.,]+)\s*[a-zA-ZÀ-ú]*\.?\s*$/))) { nome = m[1]; qtd = numQ(m[2]); }
+      else if ((m = t.match(/^(.*?)\s+x\s*([\d.,]+)\s*$/i))) { nome = m[1]; qtd = numQ(m[2]); }
+      nome = String(nome).trim();
+      if (nome && qtd > 0) out.push({ nome:nome, qtd:qtd });
+    });
+    return out;
+  }
+  function temItemDeVenda(p){ return (p.itens||[]).some(function(it){ return it && String(it.nome||'').trim(); }); }
+  function recalcularCusto(p){
+    var antes = R2(p.custoReal);
+    var mat = (p.materiais||[]).reduce(function(s,m){ return s + (parseFloat(m.qtd)||0)*(parseFloat(m.valor)||0); }, 0);
+    var lin = (p.itens||[]).reduce(function(s,it){ return s + (parseFloat(it.custoUn)||0)*(parseFloat(it.qtd)||0); }, 0);
+    var novo = R2(mat + lin);
+    p.custoReal = novo;
+    var c = parseFloat(p.custo)||0;
+    if (!(c > 0) || Math.abs(c - antes) < 0.01) p.custo = novo;
+  }
+  /* põe os itens da linha no pedido; devolve quantos itens entraram */
+  function aplicarItens(p, l){
+    var lista = Array.isArray(l.itens) ? l.itens : [];
+    var cod = String(l.codigo), n = 0;
+    if (!Array.isArray(p.itens)) p.itens = [];
+    if (!Array.isArray(p.materiais)) p.materiais = [];
+    p.itens = p.itens.filter(function(it){ return it && (String(it.nome||'').trim() || parseFloat(it.preco) > 0); });
+    lista.forEach(function(li, i){
+      var nome = String(li && li.nome || '').trim(); if (!nome) return;
+      var it = { nome:nome, qtd: numQ(li.qtd) > 0 ? numQ(li.qtd) : 1, un:'un', preco: R2(numQ(li.preco)), mats:[] };
+      lerMateriais(li.mats).forEach(function(mm, j){
+        var e = acharNoEstoque(mm.nome);
+        var nomeMat = e ? String(e.nome) : mm.nome;
+        var k = chave(nomeMat);
+        /* material que já estava solto no pedido (aba Itens) vira deste item */
+        var ja = p.materiais.filter(function(x){ return x && chave(x.nome) === k && it.mats.indexOf(x.nome) < 0; })[0];
+        if (ja) { it.mats.push(ja.nome); return; }
+        var m = { id:'entm_' + cod + '_' + i + '_' + j, nome:nomeMat, qtd:mm.qtd,
+                  valor: e ? R2(e.preco) : 0,
+                  status: (e && (parseFloat(e.qtd)||0) >= mm.qtd) ? 'coberto' : 'pendente',
+                  itemId: e ? e.id : null, tipo:'normal' };
+        p.materiais.push(m);
+        it.mats.push(nomeMat);
+      });
+      p.itens.push(it);
+      n++;
+    });
+    if (n) {
+      p.entradaItensOk = true;
+      if (!(R2(p.valor) > 0)) p.valor = R2(p.itens.reduce(function(s,it){ return s + (parseFloat(it.qtd)||0)*(parseFloat(it.preco)||0); }, 0));
+      recalcularCusto(p);
+    }
+    return n;
+  }
+  window._entradaItensTeste = { lerMateriais:lerMateriais, acharNoEstoque:acharNoEstoque, aplicarItens:aplicarItens };
+
   /* cria o pedido de uma linha da aba (sem salvar) */
   function montarPedido(l){
     var cod = String(l.codigo);
@@ -18952,6 +19042,7 @@ else appLockInit();
       custoReal:   0,
       criadoEm:    new Date().toISOString()
     };
+    try{ aplicarItens(p, l); }catch(e){ console.warn('[entrada] itens', e); }
     try{ p.cat = window._adivinharLinha ? (window._adivinharLinha(p) || '') : ''; }catch(e){ p.cat=''; }
     return p;
   }
@@ -18972,10 +19063,23 @@ else appLockInit();
       /* pode ter aberto um formulário enquanto a planilha respondia */
       if (window._telaOcupada && window._telaOcupada()) return 0;
 
-      var jaImp = lerImportados(), mudouLista = false, novos = [];
+      var jaImp = lerImportados(), mudouLista = false, novos = [], comItens = [];
       json.data.entrada.forEach(function(l){
         if (!l || !l.codigo || !String(l.cliente||'').trim()) return;
         var cod = String(l.codigo), id = 'ent_' + cod;
+        /* pedido que já veio sem itens: os itens escritos depois entram uma vez */
+        if (Array.isArray(l.itens) && l.itens.length) {
+          var pj = pedidos.filter(function(p){ return p && (p.id === id || String(p.entradaCodigo||'') === cod); })[0];
+          if (pj && !pj.entradaItensOk && !temItemDeVenda(pj) && pj.status !== 'Cancelado') {
+            try{
+              if (aplicarItens(pj, l)) {
+                if (pj.status === 'Entregue' && typeof sincronizarBaixaPedido === 'function') { try{ sincronizarBaixaPedido(pj, { silent:true }); }catch(e){} }
+                comItens.push(pj.cliente);
+              }
+            }catch(e){ console.warn('[entrada] itens depois', e); }
+          }
+        }
+        if (l.noApp) return;
         if (jaImp.indexOf(cod) >= 0) return;
         var existe = pedidos.some(function(p){ return p && p.id === id; });
         var excluido = (typeof tumbas !== 'undefined') && tumbas.some(function(t){ return t && t.id === id; });
@@ -19002,11 +19106,16 @@ else appLockInit();
       });
 
       if (novos.length || mudouLista) gravarImportados(jaImp);
+      if (comItens.length && !novos.length) {
+        save();
+        if (typeof renderScreen === 'function' && typeof currentScreen !== 'undefined') { try{ renderScreen(currentScreen); }catch(e){} }
+        toast('📥 Itens e materiais do pedido de ' + comItens.join(', ') + ' chegaram da planilha');
+      }
       if (novos.length) {
         save();
         if (typeof renderScreen === 'function' && typeof currentScreen !== 'undefined') { try{ renderScreen(currentScreen); }catch(e){} }
-        toast('📥 ' + novos.length + (novos.length === 1 ? ' pedido novo chegou' : ' pedidos novos chegaram') + ' da planilha');
-      } else if (manual) {
+        toast('📥 ' + novos.length + (novos.length === 1 ? ' pedido novo chegou' : ' pedidos novos chegaram') + ' da planilha' + (comItens.length ? ' (e itens de ' + comItens.join(', ') + ')' : ''));
+      } else if (manual && !comItens.length) {
         toast('Nenhum pedido novo na planilha.');
       }
       return novos.length;
