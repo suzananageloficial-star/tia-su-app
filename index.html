@@ -8419,7 +8419,7 @@ function setNivelCMV(nv){
   if(typeof calcPreco==='function') calcPreco();
 }
 // ── MODO DE PRECIFICAÇÃO: simples (multiplicador) x detalhado (por hora) ──
-var MULT_NIVEL = { simples:2, medio:2.5, elaborado:3, especial:3.5 };
+var MULT_NIVEL = { simples:1.5, medio:2, elaborado:2.5, especial:3.5 }; /* 21/12: margem sobre o material: Fácil +50%, Médio +100%, Difícil +150% */
 var _precoModo = (function(){ try{ return localStorage.getItem('ts_preco_modo')||'simples'; }catch(e){ return 'simples'; } })();
 function setPrecoModo(m){
   _precoModo = (m==='detalhado') ? 'detalhado' : 'simples';
@@ -8433,7 +8433,7 @@ function setPrecoModo(m){
   var exp=document.getElementById('preco-explica');
   if(exp) exp.innerHTML = (_precoModo==='detalhado')
     ? 'Preço = custo (material + mão de obra + custos fixos + anúncios) + sua margem de lucro. Mostra o CMV%.'
-    : 'Preço = custo do material × multiplicador do nível. <b>Fácil ×2 · Médio ×2,5 · Difícil ×3 · Especial ×3,5</b>';
+    : 'Preço = custo do material × multiplicador do nível. <b>Fácil +50% (×1,5) · Médio +100% (×2) · Difícil +150% (×2,5) · Especial ×3,5</b>';
   if(typeof calcPreco==='function') calcPreco();
 }
 function _togglePrecoCfg(){
@@ -9212,7 +9212,7 @@ function calcPreco(){
     var _cmvP=(_preco>0? Math.round(mat/_preco*1000)/10 : 0);
     var _bd=document.getElementById('cmv-breakdown');
     if(_bd) _bd.innerHTML=_cmvLinha('Custo do material', mat)
-      +'<div style="display:flex;justify-content:space-between"><span style="color:var(--gray-d)">Multiplicador ('+(MO_LABEL[_nivelCMV]||'')+')</span><b>× '+_multBR+'</b></div>'
+      +'<div style="display:flex;justify-content:space-between"><span style="color:var(--gray-d)">Multiplicador ('+(MO_LABEL[_nivelCMV]||'')+')</span><b>× '+_multBR+' (+'+Math.round((_mult-1)*100)+'%)</b></div>'
       +'<div style="display:flex;justify-content:space-between;border-top:1px dashed #ddd;padding-top:5px;margin-top:3px"><span style="color:var(--gray-d)">Preço sugerido</span><b style="color:var(--pink)">'+fmt(_preco)+'</b></div>';
     var _ci=document.getElementById('cmv-info'); if(_ci) _ci.textContent='Material '+fmt(mat)+' × '+_multBR+' = '+fmt(_preco)+' · lucro '+fmt(_lucro);
     _cmvAtualizaMargem();
@@ -10396,7 +10396,7 @@ window._tentarSyncAgora = function(){
 };
 
 window._textoSync = function(agora){
-  var ver='v18/12-c117';
+  var ver='v21/12-c118';
   var e=window._syncEstado||{}, t=0;
   try{ t=parseFloat(localStorage.getItem('ts_ultimaSync')||'0'); }catch(x){}
   agora = agora || Date.now();
